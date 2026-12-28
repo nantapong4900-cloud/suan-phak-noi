@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>สวนผักน้อย</title>
+<title>สวนผักพิกเซล</title>
 <meta name="claude:search" content="เกมปลูกผัก 2D บนเว็บ บังคับชาวสวนเดินในฟาร์มเพื่อปลูก รดน้ำ เก็บเกี่ยว และซื้อปุ๋ยเร่งโต A top-down 2D vegetable farming game in Thai.">
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -83,13 +83,29 @@ canvas#map{border:5px solid #8a5a36;box-shadow:0 0 0 2px #5a351c,0 7px 0 #5a351c
 .li{display:flex;align-items:center;gap:.4rem;background:var(--card);border-radius:.7rem;padding:.3rem .5rem;margin:.3rem 0;text-align:left;box-shadow:0 3px 0 #0003}
 .li span{flex:1;min-width:0;overflow-wrap:anywhere}.li button{flex:0 0 auto}.li.me{background:#ffe98a;color:#3d2600}
 #bio,#fname{width:100%;font:inherit;padding:.4rem;border-radius:.7rem;border:2px solid #8a5a36;background:var(--card);color:var(--ink)}
+#lv{display:block;font-size:.68rem;line-height:1.5;padding:0 .4rem;border-radius:.4rem;text-shadow:none;color:#fff;white-space:nowrap}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card{--fr:linear-gradient(135deg,#c98d55,#5a351c,#e2b07a,#6b4123);--glow:#0006;border:7px solid transparent;background:linear-gradient(var(--cbg),var(--cbg)) padding-box,var(--fr) border-box;box-shadow:0 0 14px var(--glow),inset 0 0 0 2px #fffc}
+.card.f1{--fr:conic-gradient(from var(--a),#8a5a00,#ffd84d,#fffbe0,#e0a800,#8a5a00,#ffd84d,#fffbe0,#e0a800,#8a5a00);--glow:#ffc400}
+.card.f2{--fr:conic-gradient(from var(--a),#b3120a,#ff6a00,#ffe14d,#ff6a00,#b3120a,#ff6a00,#ffe14d,#ff6a00,#b3120a);--glow:#ff5a00}
+.card.f3{--fr:conic-gradient(from var(--a),#2778a8,#c9f2ff,#fff,#59b7e0,#2778a8,#c9f2ff,#fff,#59b7e0,#2778a8);--glow:#7fdcff}
+.card.f4{--fr:linear-gradient(135deg,#0d5c39,#5ff0a8,#0f7a4a,#c6ffdf,#0d5c39);--glow:#21c97a}
+.card.f5{--fr:conic-gradient(from var(--a),#ff2bd6,#160b33,#00f0ff,#160b33,#ff2bd6);--glow:#d43cff}
+.card.f6{--fr:conic-gradient(from var(--a),#14103a,#6a3df0,#e86bd8,#14103a,#2d7bff,#fff,#14103a);--glow:#7a4dff}
+.card.f7{--fr:conic-gradient(from var(--a),#f33,#fa0,#fe3,#3c6,#39f,#93f,#f33);--glow:#ff77c8}
+.card:is(.f1,.f2,.f3,.f5,.f6,.f7){animation:spin 4s linear infinite}
+@keyframes spin{to{--a:360deg}}
+@media(prefers-reduced-motion:reduce){.card{animation:none!important}}
+#clog{height:40vh;overflow-y:auto;text-align:left;overflow-wrap:anywhere}
+#clog .li{display:block}#clog small{opacity:.7;margin-left:.4rem}
+#ctext{flex:1;min-width:0;font:inherit;padding:.4rem;border-radius:.7rem;border:2px solid #8a5a36;background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
 <main>
-<header><span>สวนผักน้อย</span><span id="coins"></span><button type="button" id="gear" aria-label="ตั้งค่า">⚙️</button></header>
+<header><span>สวนผักพิกเซล<small id="lv"></small></span><span id="coins"></span><button type="button" id="gear" aria-label="ตั้งค่า">⚙️</button></header>
 <div id="clock"></div>
-<div class="row"><button id="bProf">👤 โปรไฟล์</button><button id="bFr">👥 เพื่อน</button><button id="bTop">🏆 คนรวย</button><button id="mapbtn" style="display:none"></button></div>
+<div class="row"><button id="bProf">👤 โปรไฟล์</button><button id="bFr">👥 เพื่อน</button><button id="bTop">🏆 ท็อปผู้เล่น</button><button id="bChat">💬 แชท</button><button id="mapbtn" style="display:none"></button></div>
 <div class="row" id="bag"><span id="sp" style="align-self:center;font-weight:700"></span></div>
 <div id="stage"><canvas data-v="2" id="map" width="720" height="800" tabindex="0" aria-label="แผนที่สวน ใช้ปุ่มลูกศรเดิน และเว้นวรรคเพื่อทำงานกับแปลง"></canvas><button id="enter" hidden></button></div>
 <p id="msg" role="status">แตะแปลงเพื่อทำงาน เดินตามถนนซ้ายไปคอกสัตว์ ขวาไปเมือง</p>
@@ -98,15 +114,17 @@ canvas#map{border:5px solid #8a5a36;box-shadow:0 0 0 2px #5a351c,0 7px 0 #5a351c
 <dialog id="npc"><h2 id="nn"></h2><p id="say"></p><div id="acts" style="display:grid;gap:.5rem"></div><form method="dialog" class="row"><button>ลาก่อน</button></form></dialog>
 <dialog id="prof"><h2>👤 โปรไฟล์ของฉัน</h2><div id="myCard"></div><div class="row"><button type="button" id="upBtn">📷 ใช้รูปจากมือถือ</button><button type="button" id="upDel">ลบรูป</button></div><input type="file" id="up" accept="image/*" hidden><p id="upMsg" role="status"></p><div id="deco2" class="row" style="flex-wrap:wrap"></div><input id="bio" maxlength="60" placeholder="เขียนแนะนำตัว" aria-label="แนะนำตัว"></dialog>
 <dialog id="friends"><h2>👥 เพื่อน</h2><div class="row"><input id="fname" maxlength="20" placeholder="ชื่อบัญชีเพื่อน" aria-label="ชื่อบัญชีเพื่อน"><button type="button" id="fadd" style="flex:0 0 auto">➕ แอด</button></div><p id="fmsg" role="status"></p><div id="flist"></div><div id="fview"></div></dialog>
-<dialog id="top"><h2>🏆 ใครรวยที่สุด</h2><div id="ranks"></div><p class="note" id="topNote">โหมดออฟไลน์: นับเฉพาะบัญชีในเครื่องนี้</p></dialog>
+<dialog id="top"><h2>🏆 ท็อปผู้เล่น</h2><div class="row"><button type="button" id="tCoin" aria-pressed="true">🪙 รวยที่สุด</button><button type="button" id="tLv" aria-pressed="false">⭐ เลเวลสูงสุด</button></div><div id="ranks"></div><p class="note" id="topNote">โหมดออฟไลน์: นับเฉพาะบัญชีในเครื่องนี้</p></dialog>
+<dialog id="chat"><h2>💬 แชทรวม</h2><p id="online" role="status">แชทใช้ได้เมื่อเล่นออนไลน์ (ต้องตั้งค่า Firebase)</p><div id="clog" role="log"></div><div class="row"><input id="ctext" maxlength="120" placeholder="พิมพ์ข้อความ" aria-label="ข้อความ" disabled><button type="button" id="csend" style="flex:0 0 auto" disabled>ส่ง</button></div></dialog>
 <dialog id="view"><h2>👤 โปรไฟล์ผู้เล่น</h2><div id="viewCard"></div></dialog>
 <dialog id="settings"><h2>⚙️ ตั้งค่า</h2><p id="who"></p>
 <label><input type="checkbox" id="mOn"> 🎵 เพลงประกอบ</label><input type="range" id="mVol" min="0" max="100" aria-label="ความดังเพลง">
 <label><input type="checkbox" id="fOn"> 🔔 เสียงเกม</label><input type="range" id="fVol" min="0" max="100" aria-label="ความดังเสียงเกม">
+<div class="row"><button type="button" id="backup">💾 บันทึกข้อมูลเป็นไฟล์</button></div>
 <div class="row"><button type="button" id="logout">🚪 ออกจากระบบ</button></div></dialog>
-<dialog id="title"><canvas id="intro" width="160" height="120" style="image-rendering:pixelated"></canvas><h2>🌱 สวนผักน้อย</h2><input id="un" placeholder="ชื่อบัญชี" autocomplete="username" maxlength="20" aria-label="ชื่อบัญชี"><input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 4 ตัว)" autocomplete="current-password" aria-label="รหัสผ่าน"><p id="err" role="alert"></p><div class="row"><button type="button" id="startGame">▶ เข้าเล่น</button><button type="button" id="signup">✨ สร้างบัญชี</button></div><p class="note">ข้อมูลบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น อย่าใช้รหัสผ่านเดียวกับบัญชีสำคัญ</p></dialog>
+<dialog id="title"><canvas id="intro" width="160" height="120" style="image-rendering:pixelated"></canvas><h2>🌱 สวนผักพิกเซล</h2><input id="un" placeholder="ชื่อบัญชี" autocomplete="username" maxlength="20" aria-label="ชื่อบัญชี"><input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 4 ตัว)" autocomplete="current-password" aria-label="รหัสผ่าน"><p id="err" role="alert"></p><div class="row"><button type="button" id="restore">📂 กู้ข้อมูลจากไฟล์</button></div><input type="file" id="rfile" accept=".json,application/json" hidden><div class="row"><button type="button" id="startGame">▶ เข้าเล่น</button><button type="button" id="signup">✨ สร้างบัญชี</button></div><p class="note">ข้อมูลบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น อย่าใช้รหัสผ่านเดียวกับบัญชีสำคัญ</p></dialog>
 <dialog id="pick"><h2>🌱 จะปลูกอะไรดี</h2><p class="money"></p><div id="seeds"></div><form method="dialog" class="row"><button>ยกเลิก</button></form></dialog>
-<dialog id="shop"><h2>🏪 ร้านค้า</h2><p class="money"></p><h3>ปุ๋ย</h3><div id="fert"></div><h3>ยาฆ่าแมลง</h3><div id="spray" class="row"></div><h3>สปริงเกอร์ (รดน้ำอัตโนมัติ)</h3><div id="spk" class="row"></div><h3>สัตว์เลี้ยงเดินตาม</h3><div id="pets" class="row"></div><h3>ของตกแต่งสวน</h3><div id="decos" class="row"></div><div class="row"><button type="button" id="closeShop">ปิดร้าน</button></div></dialog>
+<dialog id="shop"><h2>🏪 ร้านค้า</h2><p class="money"></p><h3>ปุ๋ย</h3><div id="fert"></div><h3>ยาฆ่าแมลง</h3><div id="spray" class="row"></div><h3>สปริงเกอร์ (รดน้ำอัตโนมัติ)</h3><div id="spk" class="row"></div><h3>สัตว์เลี้ยงเดินตาม</h3><div id="pets" class="row"></div><h3>🚗 รถ (วิ่งเร็วขึ้น)</h3><div id="cars" class="row"></div><h3>ของตกแต่งสวน</h3><div id="decos" class="row"></div><div class="row"><button type="button" id="closeShop">ปิดร้าน</button></div></dialog>
 <dialog id="room"><h2>👕 ตู้เสื้อผ้า</h2><canvas id="pre" width="100" height="130" style="width:100px;margin:auto;cursor:default"></canvas><div id="parts" style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem"></div></dialog>
 
 </main>
@@ -121,7 +139,7 @@ const F=[{n:'ปุ๋ยเร่งโต',cost:8,cut:.5},{n:'ปุ๋ยว�
 const KEY='veggie-farm';
 const HC=['#6b3a2a','#2e2350','#d84352','#3fb6c4','#c9a9e8','#f2d36b'],SK=['#ffd2ad','#e8a87c','#a5603f'],OC=['#3f67a8','#e88aa8','#f2b632','#5e9c5a','#8a63b8'];
 const PART=[['ทรงผม',['สั้น','ยาว','แกละ','มวยคู่']],['สีผม',['น้ำตาล','ม่วงเข้ม','แดง','ฟ้า','ม่วงอ่อน','ทอง']],['สีผิว',['อ่อน','แทน','เข้ม']],['ชุด',['เอี๊ยม','เสื้อกางเกง','กระโปรง']],['สีชุด',['น้ำเงิน','ชมพู','เหลือง','เขียว','ม่วง']],['ของแต่ง',['ไม่มี','แว่น','หมวกฟาง','ดอกไม้']]];
-const fresh=()=>({coins:30,done:0,plots:Array(4).fill(null),f:[0,0],spray:1,sprinkler:false,zoo:[],pets:[],pet:-1,min:360,bag:{},food:100,deco:[],hired:0,look:[0,0,0,0,0,0]});
+const fresh=()=>({cars:[],car:-1,myCar:-1,xp:0,coins:30,done:0,plots:Array(4).fill(null),f:[0,0],spray:1,sprinkler:false,zoo:[],pets:[],pet:-1,min:360,bag:{},food:100,deco:[],hired:0,look:[0,0,0,0,0,0]});
 let S=fresh(),sel=0,use=-1,sure=false;
 let user=null,persist=true;const mem={};
 const read=k=>{try{return localStorage.getItem(k)??mem[k]??null}catch(e){persist=false;return mem[k]??null}};
@@ -160,6 +178,13 @@ function act(k){
  if(S.coins<5&&S.plots.every(x=>!x)){S.coins=10;say('เพื่อนบ้านให้ทุนตั้งตัว เติมเป็น 10 เหรียญ')}
  save();ui();
 }
+
+// ---- เลเวล: เลเวลยิ่งสูง ยิ่งต้องใช้ XP มาก ----
+const need=l=>Math.round(40*Math.pow(l,1.7));
+const levelOf=xp=>{let l=1,r=Number(xp)||0;while(r>=need(l)){r-=need(l);l++}return{l,r,n:need(l)}};
+const xpFor=sec=>3+Math.round(sec/10);
+function gain(x){const a=levelOf(S.xp).l;S.xp=(S.xp||0)+x;const b=levelOf(S.xp).l;
+ say(b>a?'🎉 เลเวลอัป! ตอนนี้เลเวล '+b:$('msg').textContent+' (+'+x+' XP)')}
 
 function btn(box,fn){const b=document.createElement('button');b.onclick=()=>{fn();save();ui()};box.append(b);return b}
 let pk=0;
@@ -228,7 +253,7 @@ function tend(k){
  const a=A[q.a];
  if(!q.t){if(S.coins<a.feed)return say('เหรียญไม่พอซื้ออาหาร');S.coins-=a.feed;q.t=Date.now();say('ให้อาหาร'+a.n+'แล้ว')}
  else if(wait(q))return say(a.n+'กำลังกินอยู่');
- else{S.coins+=a.sell;q.t=null;say('เก็บ'+a.out+' ขายได้ '+a.sell+' เหรียญ')}
+ else{S.coins+=a.sell;q.t=null;say('เก็บ'+a.out+' ขายได้ '+a.sell+' เหรียญ');gain(xpFor(a.sec))}
  save();ui();
 }
 const aBtn=A.map((a,k)=>btn($('animals'),()=>{if(S.coins<a.buy||S.zoo[pen])return;S.coins-=a.buy;S.zoo[pen]={a:k,t:null};say('ได้'+a.n+'แล้ว แตะอีกครั้งเพื่อให้อาหาร');$('barn').close()}));
@@ -266,9 +291,9 @@ function zooScene(walking,now){
  }
  tree(20,372);tree(340,372);bale(130,386);rr(200,378,80,18,6,'#6b4123');rr(204,376,72,10,4,'#59b7e0');
  sign(340,142,'สวน ▶');
- drawPet();hero(g,me.x-16,me.y-24,2,walking?(now/150|0)%2:0);weather(now);
+ drawPet();avatar(walking,now);weather(now);
 }
-function harvest(k){const p=S.plots[k],c=C[p.c];S.bag[p.c]=(S.bag[p.c]||0)+1;if(c.r){p.n=1;delete p.bug;delete p.eat;water(p)}else S.plots[k]=null;say('🧺 เก็บ'+c.n+'ใส่ตะกร้าแล้ว นำไปขายที่เมือง')}
+function harvest(k){const p=S.plots[k],c=C[p.c];S.bag[p.c]=(S.bag[p.c]||0)+1;const xp=xpFor(dur(p));if(c.r){p.n=1;delete p.bug;delete p.eat;water(p)}else S.plots[k]=null;say('🧺 เก็บ'+c.n+'ใส่ตะกร้าแล้ว นำไปขายที่เมือง');gain(xp)}
 let wk={x:345,y:120},wt=0;
 function work(now){if(S.hired<=S.min||now-wt<3000)return;wt=now;const k=S.plots.findIndex(p=>p&&p.t&&!left(p)&&!hasBug(p)&&!wilted(p));if(k>=0){const a=pos(0);wk={x:36+k%4*76+32,y:150+Math.floor(k/4)*78+30};harvest(k);save();ui()}}
 const DECO=[['🏮','เสาไฟ',50],['🌷','แปลงดอกไม้',30],['⛄','หุ่นตกแต่ง',80]];
@@ -342,7 +367,7 @@ function townScene(walking,now){
   [6,354].forEach(x=>{box(x-2,140,4,44,'#444a55');text('💡',x,136,16)});
   sign(19,178,'◀ สวน');
   critter(g,3,348,375,28,-1,now,false);
-  drawPet();hero(g,me.x-16,me.y-24,2,walking?(now/150|0)%2:0);weather(now);
+  drawPet();avatar(walking,now);weather(now);
   if(night)[6,354].forEach(x=>{g.fillStyle='#ffe27a44';g.beginPath();g.arc(x,140,30,0,7);g.fill()});
 }
 function water(p){p.t=Date.now();if(Math.random()<.3)p.bug=p.t+dur(p)*(.2+Math.random()*.5)*1000}
@@ -392,10 +417,36 @@ function houseScene(walking,now){
  box(40,100,90,110,'#8a5a36');box(46,106,78,30,'#fff');box(46,140,78,64,'#d9606e');
  box(245,70,80,110,'#7a4a28');box(250,76,33,98,'#a26b40');box(287,76,33,98,'#a26b40');box(278,120,4,14,'#ffd54a');box(288,120,4,14,'#ffd54a');
  box(150,370,60,30,'#5b3822');text('🪴',335,340,40);
- drawPet();hero(g,me.x-16,me.y-24,2,walking?(now/150|0)%2:0);if(h>=20||h<5)box(0,0,360,400,'#0f144640');
+ drawPet();avatar(walking,now);if(h>=20||h<5)box(0,0,360,400,'#0f144640');
 }
 $('enter').onclick=openSpot;
+// ---- รถ: [ไอคอน, ชื่อ, ราคา, ความเร็ว] ----
+const VEH=[['🚲','จักรยาน',300,1.4],['🛵','มอเตอร์ไซค์',1000,1.8],['🛻','รถกระบะ',3000,2.3]];
+const boost=()=>zone!==2&&VEH[S.car]?VEH[S.car][3]:1;
+const vBtn=VEH.map(([i,n,c],k)=>btn($('cars'),()=>{
+ if(S.cars.includes(k))S.car=S.car===k?-1:k;else if(S.coins>=c){S.coins-=c;S.cars.push(k);S.car=k;say('ซื้อ'+n+'แล้ว ขับได้เลย')}else return;
+ if(S.car>=0)S.myCar=S.car}));
+const rideBtn=btn($('bag'),()=>S.car=S.car<0?S.myCar:-1);
+function vehicle(c,k,x,y,dir,now){
+ const r=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(a,b,w,h)};
+ const wheel=a=>{c.fillStyle='#222';c.beginPath();c.arc(a,13,6,0,7);c.fill();c.fillStyle='#ddd';c.beginPath();c.arc(a,13,2,0,7);c.fill();r(a+Math.cos(now/60)*4-1,12+Math.sin(now/60)*4,2,2,'#fff')};
+ c.save();c.translate(x,y);c.scale(dir,1);
+ if(k===0){r(-13,11,26,3,'#d9362c');r(-2,3,3,10,'#d9362c');r(10,0,3,13,'#d9362c');r(7,0,8,3,'#222')}
+ if(k===1){r(-16,3,30,10,'#2f7fd0');r(8,-4,5,10,'#2f7fd0');r(6,-6,9,3,'#222');r(13,0,4,4,'#ffe066')}
+ if(k===2){r(-25,0,50,13,'#e0a020');r(-25,-3,16,4,'#b97f10');r(10,-6,13,8,'#e0a020');r(12,-4,9,5,'#bfe8ff');r(23,4,3,4,'#fff3a0')}
+ wheel(k===2?-15:-13);wheel(k===2?15:13);c.restore()}
+let face1=1,lastX=0;
+function avatar(walking,now){
+ if(Math.abs(me.x-lastX)>.2)face1=me.x<lastX?-1:1;lastX=me.x;
+ const on=zone!==2&&VEH[S.car];
+ hero(g,me.x-16,me.y-(on?30:24),2,walking&&!on?(now/150|0)%2:0);
+ if(on)vehicle(g,S.car,me.x,me.y,face1,walking?now:0)}
+
 function ui(){
+ VEH.forEach(([i,n,c],k)=>{const own=S.cars.includes(k),b=vBtn[k];b.innerHTML=`<b>${i}</b>${n}<br>${own?(S.car===k?'กำลังขับ':'กดเพื่อขับ'):c+' 🪙'}`;b.disabled=!own&&S.coins<c;b.setAttribute('aria-pressed',S.car===k)});
+ rideBtn.hidden=!S.cars.length;rideBtn.textContent=S.car<0?'🚗 ขึ้นรถ':'🚶 ลงรถ';
+ const L=levelOf(S.xp),pc=Math.floor(L.r/L.n*100),bar=$('lv');
+ bar.textContent=`⭐ เลเวล ${L.l} · ${L.r}/${L.n} XP`;bar.style.background=`linear-gradient(90deg,#3f8f3a ${pc}%,#4a2a14 ${pc}%)`;
  $('coins').textContent=`🪙 ${S.coins.toLocaleString('th-TH')} เหรียญ`;
  C.forEach((c,k)=>{const b=seeds[k];b.disabled=S.coins<c.cost;b.innerHTML=`<b>${c.i}</b>${c.n}${c.r?' 🔁':''}<br>จ่าย ${c.cost} · ขาย ${c.sell}`});
  document.querySelectorAll('.money').forEach(m=>m.textContent=$('coins').textContent);
@@ -438,25 +489,28 @@ function paint(walking,now){
  }
  if(S.sprinkler)[[20,226],[340,226],[20,304],[340,304]].forEach(([x,y])=>{text('⛲',x,y,22);text('💦',x+Math.sin(now/200)*4,y-18,14)});
  g.fillStyle='#0003';g.beginPath();g.ellipse(me.x,me.y+18,14,5,0,0,7);g.fill();
- drawPet();hero(g,me.x-16,me.y-24,2,walking?(now/150|0)%2:0);weather(now);deco();
+ drawPet();avatar(walking,now);weather(now);deco();
 }
 const EXIT=[{z:0,d:-1,y:[92,145],to:1},{z:0,d:1,y:[92,145],to:3},{z:1,d:1,y:[92,145],to:0},{z:3,d:-1,y:[186,252],to:0}];
 function cross(){const e=EXIT.find(e=>e.z===zone&&(e.d<0?me.x<=17:me.x>=343)&&me.y>=e.y[0]&&me.y<=e.y[1]);if(!e)return;
  const held=keys;go(e.to);keys=held;const x=e.d<0?328:32,y=e.to===3?218:116;me={x,y};pp={x,y}}
+$('bChat').onclick=()=>{keys={};goal=null;job=-1;$('chat').showModal();$('clog').scrollTop=$('clog').scrollHeight;$('bChat').dataset.new='';count()};
+let count=()=>{};
+let peers=()=>{};
 function loop(now){
  const step=Math.min(now-last,50)*.18;last=now;
  let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),walking=!!(dx||dy);
- if(walking){goal=null;const v=S.food?step:step*.4;me.x+=dx*v;me.y+=dy*v}
+ if(walking){goal=null;const v=(S.food?step:step*.4)*boost();me.x+=dx*v;me.y+=dy*v}
  else if(goal){
   const x=goal.x-me.x,y=goal.y-me.y,d=Math.hypot(x,y);walking=true;
-  if(d<=step){me={...goal};goal=null;if(job>=0)act(job);job=-1}else{const v=S.food?step:step*.4;me.x+=x/d*v;me.y+=y/d*v}
+  if(d<=step*boost()){me={...goal};goal=null;if(job>=0)act(job);job=-1}else{const v=(S.food?step:step*.4)*boost();me.x+=x/d*v;me.y+=y/d*v}
  }
  if(!$('title').open){bugs(step/.18);S.min+=step/.18*.002;S.food=Math.max(0,S.food-step/.18*.00016);work(now)}
  me.x=Math.max(16,Math.min(344,me.x));me.y=Math.max(20,Math.min(380,me.y));
  cross();
  const s=SPOT.find(p=>p.z===zone&&Math.hypot(me.x-p.x,me.y-p.y)<42)||null;clock();
  if(s!==spot){spot=s;$('enter').hidden=!s;if(s)$('enter').textContent=s.label}
- paint(walking,now);requestAnimationFrame(loop);
+ paint(walking,now);peers(now);requestAnimationFrame(loop);
 }
 cv.onclick=e=>{
  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*400/r.height;
@@ -502,20 +556,20 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 let coinSeen=null,coinUser=null;setInterval(()=>{if(user&&user===coinUser&&S.coins!==coinSeen)sfx(S.coins>coinSeen?'coin':'buy');coinUser=user;coinSeen=S.coins},120);
 ui();setInterval(save,5000);requestAnimationFrame(loop);
 // ---- โปรไฟล์ เพื่อน อันดับเงิน ----
-const AV=['🧑‍🌾','🐶','🐱','🐰','🐸','🦊','🐼','🦄'],BG=['#fff1b8','#cdeccb','#cfe8ff','#ffd6e4','#e6d8ff'],FR=['#8a5a36','#e0a800','#d9486e','#3f7fb0','#4a8a3e'],TT=['ชาวสวนมือใหม่','เซียนผัก','เจ้าของฟาร์ม','คนรักสัตว์','เศรษฐีทุเรียน'];
+const AV=['🧑‍🌾','🐶','🐱','🐰','🐸','🦊','🐼','🦄'],BG=['#fff1b8','#cdeccb','#cfe8ff','#ffd6e4','#e6d8ff'],FR=['ไม้สลัก','ทองคำ','เปลวไฟ','น้ำแข็ง','มรกต','นีออน','กาแล็กซี','สายรุ้ง'],TT=['ชาวสวนมือใหม่','เซียนผัก','เจ้าของฟาร์ม','คนรักสัตว์','เศรษฐีทุเรียน'];
 let names=()=>Object.keys(parse(read('veggie-users'),{}));
 let dataOf=n=>n===user?S:{...fresh(),...parse(read(KEY+':'+n),{})};
 const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
 const myProf=()=>S.prof||(S.prof={av:0,bg:0,fr:0,tt:0,bio:''});
 function card(n){const d=dataOf(n),p=d.prof||{av:0,bg:0,fr:0,tt:0,bio:''},c=el('div',null,'card'),pic=el('canvas'),info=el('div');
- c.style.background=BG[p.bg]||BG[0];c.style.borderColor=FR[p.fr]||FR[0];
+ c.style.setProperty('--cbg',BG[p.bg]||BG[0]);c.classList.add('f'+(FR[p.fr]?p.fr:0));
  pic.width=80;pic.height=100;const keep=S.look;S.look=d.look;hero(pic.getContext('2d'),8,6,4,0);S.look=keep;
- info.append(el('b',n),el('div',TT[p.tt]||TT[0]),el('div',p.bio||''),el('div','🪙 '+d.coins.toLocaleString('th-TH')));
+ info.append(el('b',n),el('div','⭐ เลเวล '+levelOf(d.xp).l),el('div',TT[p.tt]||TT[0]),el('div',p.bio||''),el('div','🪙 '+d.coins.toLocaleString('th-TH')));
  let face2=el('span',AV[p.av]||AV[0],'av');if(typeof p.img==='string'&&p.img.startsWith('data:image/jpeg;base64,')){face2=el('img',null,'av');face2.src=p.img;face2.alt='รูปโปรไฟล์ของ '+n}
  c.append(face2,info,pic);return c}
 const viewProf=n=>{$('viewCard').replaceChildren(card(n));$('view').showModal()};
 const showMe=()=>$('myCard').replaceChildren(card(user));
-[['av','😀 รูป',AV],['bg','🎨 พื้นหลัง',BG],['fr','🖼️ กรอบ',FR],['tt','🏷️ ฉายา',TT]].forEach(([k,t,list])=>{const b=el('button',t);b.type='button';b.onclick=()=>{const p=myProf();p[k]=(p[k]+1)%list.length;save();showMe()};$('deco2').append(b)});
+[['av','😀 รูป',AV],['bg','🎨 พื้นหลัง',BG],['fr','🖼️ กรอบ',FR],['tt','🏷️ ฉายา',TT]].forEach(([k,t,list])=>{const b=el('button',t);b.type='button';if(k==='fr')b.textContent=t+': '+(FR[myProf().fr]||FR[0]);b.onclick=()=>{const p=myProf();p[k]=(p[k]+1)%list.length;if(k==='fr')b.textContent=t+': '+FR[p.fr];save();showMe()};if(k==='fr')$('bProf').addEventListener('click',()=>b.textContent=t+': '+(FR[myProf().fr]||FR[0]));$('deco2').append(b)});
 $('bio').oninput=()=>{myProf().bio=$('bio').value;save();showMe()};
 function friendList(){$('fview').replaceChildren();const l=S.friends||(S.friends=[]);
  $('flist').replaceChildren(...(l.length?l.map(n=>{const row=el('div',null,'li'),see=el('button','ดูโปรไฟล์'),del=el('button','ลบ');see.onclick=()=>$('fview').replaceChildren(card(n));del.onclick=()=>{S.friends=l.filter(x=>x!==n);save();friendList()};row.append(el('span',n),see,del);return row}):[el('p','ยังไม่มีเพื่อน พิมพ์ชื่อบัญชีด้านบนแล้วกดแอด')]))}
@@ -523,7 +577,10 @@ function addFriend(){const n=$('fname').value.trim().toLowerCase(),l=S.friends||
  if(!n)m='พิมพ์ชื่อบัญชีก่อน';else if(n===user)m='นี่คือบัญชีของคุณเอง';else if(!names().includes(n))m='ไม่พบบัญชีนี้ในเครื่องนี้';else if(l.includes(n))m='เป็นเพื่อนกันอยู่แล้ว';else{l.push(n);save();m='แอด '+n+' แล้ว';$('fname').value=''}
  $('fmsg').textContent=m;friendList()}
 $('fadd').onclick=addFriend;$('fname').onkeydown=e=>{if(e.key==='Enter')addFriend()};
-function ranks(){$('ranks').replaceChildren(...names().map(n=>[n,dataOf(n).coins]).sort((a,b)=>b[1]-a[1]).map(([n,c],i)=>{const row=el('div',null,n===user?'li me':'li');const see=el('button','ดู');see.onclick=()=>viewProf(n);row.append(el('b',['🥇','🥈','🥉'][i]||String(i+1)),el('span',n),el('b','🪙 '+c.toLocaleString('th-TH')),see);return row}))}
+let topMode='coins';
+function ranks(){const lv=topMode==='xp';$('tCoin').setAttribute('aria-pressed',!lv);$('tLv').setAttribute('aria-pressed',lv);
+ $('ranks').replaceChildren(...names().map(n=>{const d=dataOf(n);return[n,Number(d.coins)||0,Number(d.xp)||0]}).sort((a,b)=>lv?b[2]-a[2]:b[1]-a[1]).slice(0,50).map(([n,c,x],i)=>{const row=el('div',null,n===user?'li me':'li');const see=el('button','ดู');see.onclick=()=>viewProf(n);row.append(el('b',['🥇','🥈','🥉'][i]||String(i+1)),el('span',n),el('b',lv?'⭐ เลเวล '+levelOf(x).l:'🪙 '+c.toLocaleString('th-TH')),see);return row}))}
+$('tCoin').onclick=()=>{topMode='coins';ranks()};$('tLv').onclick=()=>{topMode='xp';ranks()};
 [['bProf','prof',()=>{$('bio').value=myProf().bio;showMe()}],['bFr','friends',()=>{$('fmsg').textContent='';friendList()}],['bTop','top',ranks]].forEach(([b,d,f])=>$(b).onclick=()=>{keys={};goal=null;job=-1;f();$(d).showModal()});
 // ---- รูปโปรไฟล์จากเครื่อง: ครอปสี่เหลี่ยมและย่อเหลือ 128px ----
 $('upBtn').onclick=()=>$('up').click();
@@ -540,13 +597,50 @@ if(FIREBASE_CONFIG.apiKey&&window.firebase){
  names=()=>[...new Set([...Object.keys(cloud),user])];
  dataOf=n=>n===user?S:{...fresh(),...cloud[n]};
  push=async force=>{if(!uid||(!force&&Date.now()-lastPush<60000))return;lastPush=Date.now();save();
-  try{await Promise.all([db.collection('saves').doc(uid).set({data:JSON.stringify(S)}),players.doc(uid).set({name:user,coins:S.coins,look:S.look,prof:myProf()})])}catch(e){offline()}};
+  try{await Promise.all([db.collection('saves').doc(uid).set({data:JSON.stringify(S)}),players.doc(uid).set({name:user,xp:S.xp||0,coins:S.coins,look:S.look,prof:myProf()})])}catch(e){offline()}};
  setInterval(push,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true)});
  const find=async n=>{try{(await players.where('name','==',n).limit(1).get()).forEach(keep)}catch(e){offline()}};
  const localAdd=addFriend;$('fadd').onclick=async()=>{await find($('fname').value.trim().toLowerCase());localAdd()};
  $('fname').onkeydown=e=>{if(e.key==='Enter')$('fadd').click()};
  $('bFr').addEventListener('click',async()=>{await Promise.all((S.friends||[]).map(find));friendList()});
  $('topNote').textContent='อันดับออนไลน์ 50 คนแรก';
+ // ---- แชทรวม และจำนวนคนออนไลน์ ----
+ const chat=db.collection('chat');let lastSend=0,lastSeen=null;
+ count=()=>{if(!uid||!user)return;const n=1+Object.values(others).filter(o=>Date.now()-o.seen<70000).length;
+  $('bChat').textContent=`${$('bChat').dataset.new?'🔴':'💬'} แชท 🟢${n}`;$('online').textContent=`🟢 ออนไลน์ตอนนี้ ${n} คน`};
+ const chatStart=()=>{$('ctext').disabled=$('csend').disabled=false;setInterval(count,2000);
+  chat.orderBy('at','desc').limit(50).onSnapshot(q=>{const log=$('clog'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+   const list=q.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).reverse();
+   log.replaceChildren(...list.map(m=>{const row=el('div',null,m.uid===uid?'li me':'li');
+    row.append(el('b',m.name+': '),el('span',m.text),el('small',m.at?m.at.toDate().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):''));return row}));
+   const top=list.length?list[list.length-1]:null;
+   if(lastSeen!==null&&top&&top.id!==lastSeen&&top.uid!==uid&&!$('chat').open)$('bChat').dataset.new='1';
+   lastSeen=top?top.id:'';if(end)log.scrollTop=log.scrollHeight;count()},offline)};
+ const send=async()=>{const t=$('ctext').value.trim().slice(0,120);if(!t||!uid||Date.now()-lastSend<2000)return;lastSend=Date.now();$('ctext').value='';
+  try{await chat.add({uid,name:user,text:t,at:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){$('ctext').value=t;$('online').textContent='ส่งไม่สำเร็จ ลองอีกครั้ง'}};
+ $('csend').onclick=send;$('ctext').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
+ // ---- เห็นผู้เล่นคนอื่นเดินในฉากเดียวกัน ----
+ const live=db.collection('live'),others={};let sent='',sentAt=0,watching=null;
+ const beat=()=>{if(!uid||!user||document.hidden)return;
+  const m={name:user,z:zone,x:Math.round(me.x),y:Math.round(me.y),look:S.look,car:S.car,lv:levelOf(S.xp).l},k=JSON.stringify(m);
+  if(k===sent&&Date.now()-sentAt<30000)return;sent=k;sentAt=Date.now();
+  live.doc(uid).set({...m,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(offline)};
+ setInterval(beat,3000);
+ const watch=()=>{if(watching)return;chatStart();watching=live.where('at','>',new Date(Date.now()-90000)).onSnapshot(q=>q.docChanges().forEach(c=>{
+   const id=c.doc.id,v=c.doc.data();if(id===uid)return;
+   if(c.type==='removed'){delete others[id];return}
+   const o=others[id];others[id]={...v,px:o&&o.z===v.z?o.px:v.x,py:o&&o.z===v.z?o.py:v.y,seen:Date.now()}}),offline)};
+ peers=now=>{if(zone===2)return;const mine=S.look;
+  for(const o of Object.values(others)){
+   if(o.z!==zone||Date.now()-o.seen>70000||!Array.isArray(o.look))continue;
+   const dx=o.x-o.px,dy=o.y-o.py;o.px+=dx*.05;o.py+=dy*.05;
+   const on=VEH[o.car],go1=Math.hypot(dx,dy)>3;if(Math.abs(dx)>1)o.dir=dx<0?-1:1;
+   S.look=o.look;hero(g,o.px-16,o.py-(on?30:24),2,go1&&!on?(now/150|0)%2:0);if(on)vehicle(g,o.car,o.px,o.py,o.dir||1,go1?now:0);
+   const t=`${o.name} Lv.${o.lv||1}`;g.font='10px Mali,sans-serif';const w=g.measureText(t).width+8;
+   box(o.px-w/2,o.py-40,w,13,'#fffd');text(t,o.px,o.py-33,10,'#23401f')}
+  S.look=mine};
+
+ $('pw').placeholder='รหัสผ่าน (อย่างน้อย 6 ตัว)';document.querySelector('#title .note').textContent='เล่นออนไลน์: ใช้บัญชีเดียวกันได้ทุกเครื่อง อย่าใช้รหัสผ่านเดียวกับบัญชีสำคัญ';
  enterGame=async create=>{const name=$('un').value.trim().toLowerCase(),pw=$('pw').value,fail=t=>$('err').textContent=t;
   if(name.length<2)return fail('ชื่อบัญชีต้องมีอย่างน้อย 2 ตัว');
   if(pw.length<6)return fail('รหัสผ่านต้องมีอย่างน้อย 6 ตัว');
@@ -559,9 +653,9 @@ if(FIREBASE_CONFIG.apiKey&&window.firebase){
    S=d&&Array.isArray(d.plots)?{...fresh(),...d}:fresh();user=name;uid=r.user.uid;
   }catch(e){return fail(e.code==='auth/email-already-in-use'?'มีชื่อบัญชีนี้แล้ว กด “เข้าเล่น”':e.code==='auth/network-request-failed'?'ไม่มีอินเทอร์เน็ต':create?'สร้างบัญชีไม่สำเร็จ ('+e.code+')':'ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง')}
   $('pw').value='';fail('');$('title').close();ui();cv.focus();say('🌐 ออนไลน์แล้ว สวัสดี '+name);
-  push(true);
-  players.orderBy('coins','desc').limit(50).onSnapshot(q=>{q.forEach(keep);if($('top').open)ranks()},offline)};
- $('logout').onclick=async()=>{await push(true);user=null;await auth.signOut();location.reload()};
+  push(true).then(()=>{beat();watch()});
+  ['coins','xp'].forEach(f=>players.orderBy(f,'desc').limit(50).onSnapshot(q=>{q.forEach(keep);if($('top').open)ranks()},offline))};
+ $('logout').onclick=async()=>{await push(true);await live.doc(uid).delete().catch(()=>{});user=null;await auth.signOut();location.reload()};
 }
 // ปุ่มปิดมาตรฐานสำหรับทุกหน้าต่างเมนู เพื่อไม่ให้ผู้เล่นติดอยู่ในหน้าต่างใดหน้าต่างหนึ่ง
  document.querySelectorAll('dialog:not(#title)').forEach(d=>{
@@ -602,6 +696,23 @@ function enterGame(create){
  user=name;save();$('pw').value='';fail('');$('title').close();ui();cv.focus();
  say(persist?'สวัสดี '+name+'! ถนนซ้ายไปคอกสัตว์ ขวาไปเมือง 🌱':'⚠️ เบราว์เซอร์นี้ไม่ให้บันทึกข้อมูล ปิดหน้าแล้วข้อมูลจะหาย');
 }
+// ---- สำรองข้อมูลผู้เล่นเป็นไฟล์ และกู้คืนที่หน้าเข้าเกม ----
+const mine=k=>k==='veggie-users'||k===KEY||k.startsWith(KEY+':');
+$('backup').onclick=()=>{save();const data={...mem};
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);data[k]=localStorage.getItem(k)}}catch(e){}
+ for(const k in data)if(!mine(k))delete data[k];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ a.download='veggie-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('restore').onclick=()=>$('rfile').click();
+$('rfile').onchange=async()=>{const f=$('rfile').files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());let count=0;
+  for(const[k,v]of Object.entries(data)){if(!mine(k)||typeof v!=='string')continue;
+   if(k==='veggie-users')write(k,JSON.stringify({...parse(v,{}),...parse(read(k),{})}));
+   else if((parse(v,{}).ts||0)>=(parse(read(k),{}).ts||0))write(k,v);
+   count++}
+  $('err').textContent=count?'กู้ข้อมูลแล้ว ใส่ชื่อและรหัสเดิมแล้วกด “เข้าเล่น”':'ไฟล์นี้ไม่มีข้อมูลผู้เล่น'}
+ catch(e){$('err').textContent='อ่านไฟล์นี้ไม่ได้ เลือกไฟล์ veggie-backup.json'}
+ $('rfile').value=''};
 $('startGame').onclick=()=>enterGame(false);$('signup').onclick=()=>enterGame(true);
 $('pw').onkeydown=e=>{if(e.key==='Enter')enterGame(false)};
 $('title').addEventListener('cancel',e=>e.preventDefault());
